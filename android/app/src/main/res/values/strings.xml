@@ -1,0 +1,7 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="app_name">Arduino Proyecto Sensor</string>
+    <string name="title_activity_main">Arduino Proyecto Sensor</string>
+    <string name="package_name">com.luisgusta.arduinoproject</string>
+    <string name="custom_url_scheme">com.luisgusta.arduinoproject</string>
+</resources>

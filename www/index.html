@@ -25,6 +25,7 @@
     <div class="row">
       <button id="connectButton">Conectar Socket</button>
       <button id="connectSerialButton">Conectar Serial</button>
+      <button id="connectFirstPortButton">Conectar primer puerto</button>
       <button id="loadDbButton">Cargar DB</button>
       <button id="stopButton">Parar Servidor</button>
       <button id="clearButton">Limpiar</button>
@@ -35,13 +36,28 @@
     </div>
 
     <section>
-      <h2>Mensajes recibidos</h2>
-      <div id="messageList" class="message-list"></div>
+      <h2>Datos en vivo</h2>
+      <table class="data-table" id="realTimeTable">
+        <thead>
+          <tr><th>Timestamp</th><th>Valor</th></tr>
+        </thead>
+        <tbody></tbody>
+      </table>
     </section>
 
     <section>
-      <h2>Registros recientes</h2>
-      <div id="logBox" class="log-box"></div>
+      <h2>Datos guardados</h2>
+      <table class="data-table" id="savedDataTable">
+        <thead>
+          <tr><th>Timestamp</th><th>Valor</th></tr>
+        </thead>
+        <tbody></tbody>
+      </table>
+    </section>
+
+    <section>
+      <h2>Registros</h2>
+      <div id="logBox" class="message-list"></div>
     </section>
 
     <section>

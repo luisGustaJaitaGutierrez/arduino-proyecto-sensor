@@ -5,11 +5,14 @@ const serialPortInput = document.getElementById("serialPort");
 const baudRateInput = document.getElementById("baudRate");
 const connectButton = document.getElementById("connectButton");
 const connectSerialButton = document.getElementById("connectSerialButton");
+const connectFirstPortButton = document.getElementById("connectFirstPortButton");
 const loadDbButton = document.getElementById("loadDbButton");
 const stopButton = document.getElementById("stopButton");
 const clearButton = document.getElementById("clearButton");
 const messageList = document.getElementById("messageList");
 const logBox = document.getElementById("logBox");
+const realTimeTableBody = document.querySelector('#realTimeTable tbody');
+const savedDataTableBody = document.querySelector('#savedDataTable tbody');
 
 let socket = null;
 
@@ -58,12 +61,12 @@ function ensureSocket() {
     });
 
     socket.on('serialData', (payload) => {
-      appendMessage('Serial data', JSON.stringify(payload, null, 2));
+      appendRealTimeData(payload);
       appendLog('Datos serial recibidos');
     });
 
     socket.on('allData', (data) => {
-      appendMessage('DB datos', JSON.stringify(data.slice(-10), null, 2));
+      renderSavedData(data);
       appendLog('Carga inicial de DB completa');
     });
 
@@ -116,13 +119,22 @@ function connectSerial() {
     }
 
     if (!port) {
-      appendLog('Ingresa el puerto serial antes de conectar');
-      updateStatus('Puerto serial requerido');
-      return;
+      appendLog('Usando el primer puerto disponible');
     }
 
-    appendLog(`Solicitando conexión serial a ${port} @ ${baudRate}`);
+    appendLog(`Solicitando conexión serial a ${port || 'primero disponible'} @ ${baudRate}`);
     socketInstance.emit('connectSerial', { port, baudRate });
+  } catch (error) {
+    appendLog(error.message);
+  }
+}
+
+function connectFirstAvailableSerial() {
+  try {
+    const socketInstance = ensureSocket();
+    const baudRate = parseInt(baudRateInput.value.trim(), 10) || 9600;
+    appendLog('Solicitando conexión al primer puerto disponible');
+    socketInstance.emit('connectSerial', { port: '', baudRate });
   } catch (error) {
     appendLog(error.message);
   }
@@ -145,8 +157,16 @@ async function loadPorts() {
     portSelect.innerHTML = '';
     const fallbackOption = document.createElement('option');
     fallbackOption.value = '';
-    fallbackOption.textContent = 'Selecciona un puerto o escribe uno';
+    fallbackOption.textContent = 'Selecciona un puerto o deja vacío para el primero disponible';
     portSelect.appendChild(fallbackOption);
+
+    if (ports.length === 0) {
+      const option = document.createElement('option');
+      option.value = '';
+      option.textContent = 'No se encontraron puertos serial';
+      portSelect.appendChild(option);
+      return;
+    }
 
     ports.forEach((port) => {
       const option = document.createElement('option');
@@ -168,6 +188,34 @@ function stopServer() {
   socket.emit('stopServer');
 }
 
+function appendRealTimeData(payload) {
+  const row = document.createElement('tr');
+  const timeCell = document.createElement('td');
+  const valueCell = document.createElement('td');
+  timeCell.textContent = payload.timestamp;
+  valueCell.textContent = payload.value;
+  row.appendChild(timeCell);
+  row.appendChild(valueCell);
+  realTimeTableBody.prepend(row);
+  while (realTimeTableBody.rows.length > 50) {
+    realTimeTableBody.deleteRow(-1);
+  }
+}
+
+function renderSavedData(data) {
+  savedDataTableBody.innerHTML = '';
+  data.forEach((item) => {
+    const row = document.createElement('tr');
+    const timeCell = document.createElement('td');
+    const valueCell = document.createElement('td');
+    timeCell.textContent = item.timestamp;
+    valueCell.textContent = item.value;
+    row.appendChild(timeCell);
+    row.appendChild(valueCell);
+    savedDataTableBody.appendChild(row);
+  });
+}
+
 function clearContent() {
   messageList.innerHTML = '';
   logBox.innerText = '';
@@ -176,6 +224,7 @@ function clearContent() {
 
 connectButton.addEventListener('click', connectToServer);
 connectSerialButton.addEventListener('click', connectSerial);
+connectFirstPortButton.addEventListener('click', connectFirstAvailableSerial);
 loadDbButton.addEventListener('click', loadDbData);
 stopButton.addEventListener('click', stopServer);
 clearButton.addEventListener('click', clearContent);

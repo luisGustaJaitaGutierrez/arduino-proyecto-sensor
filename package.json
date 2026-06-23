@@ -6,6 +6,11 @@
   "scripts": {
     "start": "node server.js",
     "dev": "node server.js",
+    "copy-android": "npx cap copy android",
+    "sync-android": "npx cap sync android",
+    "open-android": "npx cap open android",
+    "build-android": "cd android && .\\gradlew assembleDebug",
+    "install-android": "cd android && .\\gradlew installDebug",
     "test": "echo \"Error: no test specified\" && exit 1"
   },
   "keywords": [],
@@ -26,5 +31,8 @@
     "socket.io": "^4.8.3",
     "socket.io-client": "^4.8.3",
     "websocket": "^1.0.35"
+  },
+  "devDependencies": {
+    "tar": "^7.5.3"
   }
 }

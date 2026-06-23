@@ -17,7 +17,7 @@ const io = new Server(server, {
   },
 });
 
-app.use(cors());
+app.use(cors({ origin: '*' }));
 app.use(express.json());
 app.use(express.static(path.join(__dirname, 'www')));
 
@@ -105,6 +105,19 @@ async function connectSerialPort(selectedPort, baudRate = 9600) {
   }
 }
 
+async function getFirstAvailablePort() {
+  try {
+    const ports = await SerialPort.list();
+    if (!ports || ports.length === 0) {
+      return null;
+    }
+    return ports[0].path || ports[0].comName || null;
+  } catch (error) {
+    console.warn('Error listando puertos serial:', error.message);
+    return null;
+  }
+}
+
 async function maybeAutoConnectSerial() {
   const selectedPort = process.env.SERIAL_PORT;
   const baudRate = parseInt(process.env.BAUD_RATE, 10) || 9600;
@@ -144,12 +157,18 @@ app.get('/ports', async (req, res) => {
 });
 
 app.post('/connectSerial', async (req, res) => {
-  const { port, baudRate } = req.body;
+  let { port, baudRate } = req.body;
+  baudRate = baudRate || 9600;
+
   if (!port) {
-    return res.status(400).json({ message: 'Puerto serial no especificado' });
+    port = await getFirstAvailablePort();
+    if (!port) {
+      return res.status(400).json({ message: 'No hay puertos serial disponibles' });
+    }
   }
-  await connectSerialPort(port, baudRate || 9600);
-  res.json({ message: `Intentando conectar ${port} @ ${baudRate || 9600}` });
+
+  await connectSerialPort(port, baudRate);
+  res.json({ message: `Intentando conectar ${port} @ ${baudRate}` });
 });
 
 app.post('/saveAllData', async (req, res) => {
@@ -192,11 +211,18 @@ io.on('connection', (socket) => {
   });
 
   socket.on('connectSerial', async ({ port, baudRate }) => {
-    if (!port) {
-      socket.emit('serialError', 'Puerto serial no especificado');
-      return;
+    let selectedPort = port;
+    baudRate = baudRate || 9600;
+
+    if (!selectedPort) {
+      selectedPort = await getFirstAvailablePort();
+      if (!selectedPort) {
+        socket.emit('serialError', 'No hay puertos serial disponibles');
+        return;
+      }
     }
-    await connectSerialPort(port, baudRate || 9600);
+
+    await connectSerialPort(selectedPort, baudRate);
   });
 
   socket.on('stopServer', () => {
@@ -214,7 +240,9 @@ io.on('connection', (socket) => {
 });
 
 const PORT = process.env.PORT || 10000;
-server.listen(PORT, async () => {
-  console.log(`Servidor corriendo en http://localhost:${PORT}`);
+const HOST = process.env.HOST || '0.0.0.0';
+server.listen(PORT, HOST, async () => {
+  console.log(`Servidor corriendo en http://${HOST === '0.0.0.0' ? 'localhost' : HOST}:${PORT}`);
+  console.log(`Escuchando en todas las interfaces: ${HOST}:${PORT}`);
   await maybeAutoConnectSerial();
 });
