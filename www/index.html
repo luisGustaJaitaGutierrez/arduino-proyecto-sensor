@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Android Serial en Tiempo Real</title>
+  <link rel="stylesheet" href="style.css">
+  <script src="https://cdn.socket.io/4.8.1/socket.io.min.js"></script>
+</head>
+<body>
+  <main>
+    <h1>Datos Serial / COM</h1>
+    <p>Esta aplicación Android muestra datos en tiempo real desde un servidor que lee el puerto serial y transmite por Socket.io.</p>
+
+    <label for="serverUrl">Servidor Socket.io:</label>
+    <input id="serverUrl" type="text" placeholder="https://mi-servidor.railway.app" />
+
+    <label for="portSelect">Puerto Serial (COM/TTY):</label>
+    <select id="portSelect"></select>
+    <input id="serialPort" type="text" placeholder="COM3 o /dev/ttyUSB0" />
+
+    <label for="baudRate">Baud Rate:</label>
+    <input id="baudRate" type="number" placeholder="9600" value="9600" />
+
+    <div class="row">
+      <button id="connectButton">Conectar Socket</button>
+      <button id="connectSerialButton">Conectar Serial</button>
+      <button id="loadDbButton">Cargar DB</button>
+      <button id="stopButton">Parar Servidor</button>
+      <button id="clearButton">Limpiar</button>
+    </div>
+
+    <div class="status-box">
+      <strong>Estado:</strong> <span id="statusText">Desconectado</span>
+    </div>
+
+    <section>
+      <h2>Mensajes recibidos</h2>
+      <div id="messageList" class="message-list"></div>
+    </section>
+
+    <section>
+      <h2>Registros recientes</h2>
+      <div id="logBox" class="log-box"></div>
+    </section>
+
+    <section>
+      <h2>Notas</h2>
+      <p>El servidor backend debe estar ejecutándose con acceso al puerto serial. Si usas Railway, ten en cuenta que solo funcionará con un puerto accesible desde el servidor.</p>
+      <p>Para desarrollo local, usa una URL como <code>http://localhost:10000</code> y escribe el puerto serial correcto.</p>
+    </section>
+  </main>
+  <script src="app.js"></script>
+</body>
+</html>

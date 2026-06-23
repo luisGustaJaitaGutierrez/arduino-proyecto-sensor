@@ -1,0 +1,28 @@
+# Node modules
+node_modules/
+
+# Environment files
+.env
+
+# Android build output
+android/.gradle/
+android/build/
+android/app/build/
+android/captain-cordova-android-plugins/build/
+android/build.gradle.kts
+
+# Capacitor and generated files
+android/local.properties
+android/gradle.properties
+android/captura.properties
+
+# Logs
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+
+# OS files
+.DS_Store
+
+# VS Code
+.vscode/
